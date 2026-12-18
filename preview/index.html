@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پیش‌نمایش اپلیکیشن — Mobile-first RTL / LTR</title>
+  <style>
+    :root {
+      --bg: #F3F2EE;
+      --card: #FFFFFF;
+      --border: #E2DFD7;
+      --fg: #1F2925;
+      --muted: #596660;
+      --primary: #2F6F5E;
+      --primary-hover: #255A4C;
+      --primary-soft: #E4F0EC;
+      --hero-bg: #EFF5F1;
+      --hero-border: #C8DED4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      padding: 24px;
+      line-height: 1.6;
+    }
+    .container { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .topbar h1 { font-size: 20px; font-weight: 700; }
+    .topbar p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .lang-toggle {
+      display: inline-flex; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 4px; gap: 4px;
+    }
+    .lang-toggle button {
+      border: none; background: transparent; padding: 6px 14px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); font-family: inherit;
+    }
+    .lang-toggle button.active { background: var(--primary); color: #fff; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tabs button {
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: 150ms;
+    }
+    .tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+    .phone-wrap { display: flex; justify-content: center; }
+    .phone-frame {
+      width: 375px; max-width: 100%; min-height: 740px; background: #F8F7F4; color: #1F2925;
+      border-radius: 38px; border: 9px solid #262E2B; box-shadow: 0 24px 60px rgba(0,0,0,0.16);
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .status-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 24px 8px; font-size: 12px; font-weight: 600; color: #52605A;
+    }
+    .notch { width: 84px; height: 16px; border-radius: 99px; background: #262E2B; }
+    .phone-body { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    .phone-nav {
+      background: #fff; border-top: 1px solid #E6E3DC; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-around;
+    }
+    .phone-nav button {
+      border: none; background: transparent; padding: 8px 16px; border-radius: 16px;
+      font-size: 13px; font-weight: 600; cursor: pointer; color: #596660; font-family: inherit;
+    }
+    .phone-nav button.active { background: var(--primary-soft); color: var(--primary); }
+    .hero-card {
+      background: var(--hero-bg); border: 1.5px solid var(--hero-border); border-radius: 22px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 6px 20px rgba(47,111,94,0.08);
+    }
+    .surface-card {
+      background: #fff; border: 1px solid #E6E3DC; border-radius: 18px; padding: 14px;
+      box-shadow: 0 2px 8px rgba(31,41,37,0.04);
+    }
+    .btn {
+      border: none; border-radius: 14px; font-family: inherit; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    }
+    .btn-primary { background: var(--primary); color: #fff; min-height: 50px; font-size: 14px; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--primary-soft); color: var(--primary); min-height: 46px; font-size: 13px; }
+    .btn-ghost { background: #fff; color: #52605A; border: 1px solid #E6E3DC; min-height: 46px; font-size: 13px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .progress-track { width: 100%; height: 8px; border-radius: 99px; background: #F1EFEA; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; background: var(--primary); }
+    .choice-btn {
+      width: 100%; padding: 13px 14px; border-radius: 16px; border: 1px solid #E6E3DC;
+      background: #fff; color: #1F2925; font-size: 13px; font-weight: 600; cursor: pointer;
+      font-family: inherit; text-align: start;
+    }
+    .choice-btn.selected { background: var(--hero-bg); border: 1.5px solid var(--primary); }
+    .notes-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .notes-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .swatch {
+      border: 1px solid var(--border); border-radius: 12px; padding: 8px;
+      display: flex; align-items: center; gap: 8px; font-size: 12px;
+    }
+    .dot { width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.08); }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1 id="page-title"></h1>
+        <p id="page-subtitle"></p>
+      </div>
+      <div class="lang-toggle">
+        <button id="lang-fa" onclick="setLang('fa')">فارسی (RTL)</button>
+        <button id="lang-en" onclick="setLang('en')">English (LTR)</button>
+      </div>
+    </div>
+
+    <div id="screen-tabs" class="tabs"></div>
+
+    <div class="grid">
+      <div class="phone-wrap">
+        <div id="phone-frame" class="phone-frame" dir="rtl">
+          <div class="status-bar">
+            <span id="status-time" class="tabular"></span>
+            <div class="notch"></div>
+            <span id="status-net"></span>
+          </div>
+          <div id="phone-screen" class="phone-body"></div>
+          <div id="phone-nav" class="phone-nav"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="notes-card">
+          <div id="note-kicker" style="font-size:12px; font-weight:600; color:var(--muted);"></div>
+          <h2 id="note-title" style="font-size:18px; font-weight:700;"></h2>
+          <p id="note-desc" style="font-size:14px; color:var(--muted);"></p>
+          <ul id="note-points"></ul>
+        </div>
+
+        <div class="notes-card">
+          <div id="palette-title" style="font-size:15px; font-weight:700;"></div>
+          <div class="swatches">
+            <div class="swatch"><span class="dot" style="background:#F8F7F4;"></span><span>#F8F7F4</span></div>
+            <div class="swatch"><span class="dot" style="background:#2F6F5E;"></span><span>#2F6F5E</span></div>
+            <div class="swatch"><span class="dot" style="background:#EFF5F1;"></span><span>#EFF5F1</span></div>
+            <div class="swatch"><span class="dot" style="background:#E6F4EC;"></span><span>#1E6B45</span></div>
+            <div class="swatch"><span class="dot" style="background:#E8F3F5;"></span><span>#256474</span></div>
+            <div class="swatch"><span class="dot" style="background:#FBF3E4;"></span><span>#8C5E1A</span></div>
+          </div>
+          <p id="palette-note" style="font-size:12px; color:var(--muted);"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      lang: 'fa',
+      screen: 'today',
+      energy: 'normal',
+      selectedOutcome: 'not_done',
+      selectedSuggestion: 0,
+      proposalToast: null,
+      welcomeBack: false
+    };
+
+    const copy = {
+      fa: {
+        dir: 'rtl',
+        pageTitle: 'پیش‌نمایش تعاملی اپلیکیشن — فارسی (RTL) و انگلیسی (LTR)',
+        pageSubtitle: 'با دکمه بالا زبان و جهت تمام صفحات را تغییر دهید و صفحات مختلف را بررسی کنید.',
+        noteKicker: 'توضیحات طراحی این صفحه',
+        paletteTitle: 'پالت رنگی آرام و بدون قضاوت (Design System)',
+        paletteNote: 'حداقل ارتفاع دکمه‌ها ۴۸ تا ۵۲px · بدون رنگ قرمز تنبیهی، بدون رتبه‌بندی و بدون Streak شکننده.',
+        time: '۱۴:۳۰', net: '۵G · ۹۲٪',
+        nav: { today: 'امروز', goals: 'اهداف من', progress: 'پیشرفت' },
+        tabs: [
+          { id: 'today', label: '۱. امروز' },
+          { id: 'today_low', label: '۲. انرژی کم / بازگشت' },
+          { id: 'focus', label: '۳. تمرکز آرام' },
+          { id: 'goals', label: '۴. اهداف من' },
+          { id: 'progress', label: '۵. پیشرفت' },
+          { id: 'feasibility', label: '۶. بررسی امکان‌پذیری' },
+          { id: 'outcome', label: '۷. ثبت نتیجه و مانع' },
+          { id: 'redesign', label: '۸. بازطراحی و تأیید' }
+        ],
+        energy: { low: 'کم', normal: 'معمولی', high: 'زیاد' },
+        today: {
+          date: 'جمعه ۲۷ آذر', greeting: 'امروزت آرام باشد',
+          heroBadge: 'قدم پیشنهادی الان', heroTime: '۱۰ دقیقه',
+          heroTitle: '۱۰ دقیقه پیاده‌روی اطراف خانه', heroGoal: 'هدف: سلامت و انرژی بیشتر',
+          startBtn: 'شروع قدم', logBtn: 'ثبت نتیجه', notNowBtn: 'الان مناسب نیست',
+          otherTitle: 'سایر قدم‌های امروز (۲ مورد)',
+          step2: 'خواندن ۵ صفحه کتاب', step2Meta: '۱۰ دقیقه · یادگیری',
+          step3: 'نوشتن تیترهای بخش اول', step3Meta: '۱۵ دقیقه · پروژه شخصی',
+          logSmall: 'ثبت', awaitingText: '۱ قدم از دیروز منتظر تصمیم توست', awaitingBtn: 'بررسی آرام'
+        },
+        low: {
+          title: 'روز سبک‌تر با انرژی کم', toggleToWelcome: 'نمایش حالت بازگشت', toggleToLow: 'نمایش حالت انرژی کم',
+          proposalTag: 'پیشنهاد هماهنگی با انرژی امروز',
+          proposalText: 'وقتی انرژی کم است، نگه داشتن فقط ۱ قدم کوتاه ۵ دقیقه‌ای کمک می‌کند بدون فشار حرکتت حفظ شود.',
+          acceptLight: 'تأیید و سبک‌سازی', keepSame: 'همین‌طور بماند',
+          onlyStepBadge: 'تنها قدم سبک امروز', onlyStepTitle: '۵ دقیقه کشش آرام در خانه',
+          onlyStepSub: 'نسخه سبک‌تر برای روز کم‌انرژی', start5: 'شروع ۵ دقیقه',
+          wbTag: 'شروع تازه و آرام', wbTitle: 'خوش برگشتی!',
+          wbBody: 'چند روزی درگیر بودی و کاملاً طبیعی است. هیچ رکوردی از بین نرفته؛ از کجا دوست داری دوباره شروع کنی؟',
+          wbOpts: ['۱. انتخاب فقط ۱ قدم ۵ دقیقه‌ای برای امروز', '۲. انتقال بقیه به لیست منعطف این هفته', '۳. مرور آرام اهدافم']
+        },
+        focus: {
+          back: 'بازگشت', header: 'حالت تمرکز آرام', badge: 'فقط همین یک قدم',
+          title: '۱۰ دقیقه پیاده‌روی اطراف خانه', timer: '۰۹:۴۲', sub: 'با آرامش پیش برو',
+          doneBtn: 'تمام شد · ثبت نتیجه', pauseBtn: 'توقف موقت'
+        },
+        goals: {
+          title: 'اهداف من', addBtn: '+ هدف جدید', sub: '۲ هدف فعال (حداکثر ۳ هدف هم‌زمان برای تمرکز بهتر)',
+          active: 'فعال', g1: 'سلامت و انرژی بیشتر', g2: 'یادگیری طراحی محصول',
+          nextLabel: 'قدم بعدی', goToday: 'امروز ←', paused: 'اهداف در حالت مکث (۱)', show: 'نمایش ⌄'
+        },
+        progress: {
+          title: 'پیشرفت', period: 'این هفته', summary: 'این هفته ۴ روز حرکت واقعی داشتی',
+          done: 'انجام‌شده', partial: 'بخشی انجام‌شده', redesigned: 'بازطراحی‌شده',
+          nDone: '۶', nPartial: '۳', nRedesign: '۲',
+          insightTag: 'بینش مفید این هفته',
+          insightBody: 'این هفته «کمبود زمان» ۳ بار پیش آمد. می‌خواهی مدت پیش‌فرض قدم‌هایت را به ۱۰ دقیقه کاهش بدهیم؟',
+          insightYes: 'بله، تنظیم کن', insightNo: 'فعلاً نه',
+          goalTrend: 'روند اهداف فعال', last1: 'آخرین قدم: دیروز', last2: 'شروع موفق: ۲ روز پیش'
+        },
+        feasibility: {
+          close: 'بستن', stepMeta: 'گام ۲ از ۳ · بررسی امکان‌پذیری', current: 'قدم: ۳۰ دقیقه ورزش در خانه',
+          q: 'با شرایط این روزهایت، چقدر مطمئنی این قدم را انجام دهی؟',
+          boxTitle: 'پیشنهاد ساده‌سازی (حداکثر ۳ انتخاب)',
+          opts: ['۱. کوچک‌ترش کن: ۱۰ دقیقه کشش ساده', '۲. فقط مرحله شروع: پوشیدن لباس ورزش', '۳. همین ۳۰ دقیقه را نگه دار'],
+          cta: 'تأیید و رفتن به زمان‌بندی'
+        },
+        outcome: {
+          close: 'بستن', header: 'ثبت نتیجه فعالیت', q: 'این قدم چطور پیش رفت؟',
+          done: 'انجام دادم', partial: 'بخشی از آن را انجام دادم', notDone: 'نتوانستم انجام دهم',
+          obsPrompt: 'اشکالی ندارد؛ دوست داری مانعش را مشخص کنی تا بهتر بازطراحی‌اش کنیم؟ (اختیاری)',
+          cats: ['زمان و برنامه', 'انرژی و حس‌وحال', 'شفافیت و اولویت', 'ابزار و آمادگی'],
+          skip: 'فعلاً رد کن و فقط زمانش را عوض کن'
+        },
+        redesign: {
+          back: 'بازگشت', obstacle: 'مانع: کمبود زمان', q: 'کدام تغییر این قدم را برایت ممکن‌تر می‌کند؟',
+          opts: ['۱. کوتاه کردن به ۵ دقیقه پیاده‌روی', '۲. انتقال آرام به فردا صبح', '۳. تقسیم به دو بخش ۵ دقیقه‌ای'],
+          previewTitle: 'پیش‌نمایش تغییر (بدون تأیید اعمال نمی‌شود)',
+          prevLabel: 'نسخه قبلی: ۱۰ دقیقه پیاده‌روی · امروز عصر', newPrefix: 'نسخه جدید: ',
+          accept: 'قبول و جایگزینی', edit: 'ویرایش', reject: 'رد پیشنهاد',
+          toastAccept: 'برنامه را با شرایط واقعی‌ات هماهنگ کردی؛ این یعنی طراحی هوشمندانه.',
+          toastEdit: 'حالت ویرایش آزاد متن و زمان باز شد (تغییر فقط پس از ذخیره).',
+          toastReject: 'پیشنهاد رد شد؛ قدم بدون هیچ تغییر خودکار حفظ می‌شود.'
+        },
+        notes: {
+          today: ['صفحه «امروز» — برجسته‌سازی مهم‌ترین قدم بعدی', 'کاربر در کمتر از ۳ ثانیه مهم‌ترین قدم کوچک بعدی را می‌بیند و بدون فشار شروع می‌کند.', ['کارت برجسته قدم بعدی با دکمه ۵۰px', 'حداکثر ۲ قدم دیگر برای حفظ فضای خالی', 'کارت آرام برای قدم‌های بی‌پاسخ دیروز (بدون قرمز)']],
+          today_low: ['وضعیت انرژی کم و بازگشت آرام', 'تطبیق برنامه با شرایط واقعی بدون سرزنش یا از بین رفتن رکورد.', ['پیشنهاد سبک‌سازی فقط با تأیید صریح کاربر', 'حداکثر ۳ انتخاب ساده هنگام بازگشت']],
+          focus: ['حالت تمرکز آرام', 'صفحه خلوت برای اجرای یک قدم کوچک بدون حواس‌پرتی.', ['تایمر ملایم بدون استرس', 'دکمه‌های بزرگ در Thumb Zone']],
+          goals: ['صفحه «اهداف من»', 'نمایش تنها «قدم بعدی» هر هدف برای جلوگیری از شلوغی.', ['توصیه نرم به حداکثر ۳ هدف فعال', 'بخش تاشوی اهداف در حالت مکث']],
+          progress: ['صفحه «پیشرفت» بدون قضاوت', 'قدردانی از انجام کامل، شروع جزئی و بازطراحی هوشمندانه.', ['روزهای حرکت واقعی به جای Streak تنبیهی', 'بینش الگوی موانع با تأیید کاربر']],
+          feasibility: ['بررسی امکان‌پذیری (Error Prevention)', 'شناسایی و ساده‌سازی قدم‌های سنگین پیش از زمان‌بندی.', ['یک تصمیم اصلی در صفحه', 'حداکثر ۳ پیشنهاد ساده‌سازی']],
+          outcome: ['ثبت نتیجه (۳ گزینه) و مانع اختیاری', 'ثبت در یک لمس همراه با امکان رد کردن کامل شناسایی مانع.', ['۳ گزینه هم‌وزن بدون قضاوت', 'رنگ کهربایی ملایم به جای قرمز']],
+          redesign: ['بازطراحی با تأیید صریح کاربر', 'مقایسه آرام نسخه قبلی و جدید با دکمه‌های قبول، ویرایش و رد.', ['حداکثر ۳ پیشنهاد Rule-based', 'هیچ تغییری بدون تأیید ذخیره نمی‌شود']]
+        }
+      },
+      en: {
+        dir: 'ltr',
+        pageTitle: 'Interactive Bilingual UI Preview — Persian (RTL) & English (LTR)',
+        pageSubtitle: 'Switch between Persian (RTL) and English (LTR) live using the toggle above.',
+        noteKicker: 'Design Notes for This Screen',
+        paletteTitle: 'Calm Non-judgmental Palette (Design System)',
+        paletteNote: 'Minimum button height 48–52px · Zero punitive red, zero leaderboards, zero fragile streaks.',
+        time: '14:30', net: '5G · 92%',
+        nav: { today: 'Today', goals: 'My Goals', progress: 'Progress' },
+        tabs: [
+          { id: 'today', label: '1. Today' },
+          { id: 'today_low', label: '2. Low Energy / Return' },
+          { id: 'focus', label: '3. Calm Focus' },
+          { id: 'goals', label: '4. My Goals' },
+          { id: 'progress', label: '5. Progress' },
+          { id: 'feasibility', label: '6. Feasibility Check' },
+          { id: 'outcome', label: '7. Log & Obstacle' },
+          { id: 'redesign', label: '8. Redesign & Confirm' }
+        ],
+        energy: { low: 'Low', normal: 'Normal', high: 'High' },
+        today: {
+          date: 'Fri, Dec 18', greeting: 'Have a calm day',
+          heroBadge: 'Suggested Next Step', heroTime: '10 min',
+          heroTitle: '10-minute walk around the block', heroGoal: 'Goal: Health & daily energy',
+          startBtn: 'Start Step', logBtn: 'Log Outcome', notNowBtn: 'Not right now',
+          otherTitle: 'Other steps today (2)',
+          step2: 'Read 5 pages of book', step2Meta: '10 min · Learning',
+          step3: 'Outline section one headings', step3Meta: '15 min · Side project',
+          logSmall: 'Log', awaitingText: '1 step from yesterday awaits your check-in', awaitingBtn: 'Review'
+        },
+        low: {
+          title: 'Lighter Day (Low Energy)', toggleToWelcome: 'Show Welcome Back', toggleToLow: 'Show Low Energy',
+          proposalTag: 'Adaptive Energy Suggestion',
+          proposalText: 'On low-energy days, keeping just 1 tiny 5-minute step maintains gentle momentum without pressure.',
+          acceptLight: 'Keep 1 light step', keepSame: 'Keep as is',
+          onlyStepBadge: 'Today’s Single Light Step', onlyStepTitle: '5-minute gentle stretch at home',
+          onlyStepSub: 'Lighter version for a low-energy day', start5: 'Start 5 min',
+          wbTag: 'Calm Fresh Start', wbTitle: 'Welcome back!',
+          wbBody: 'Life gets busy—that’s completely normal. Nothing is lost or broken. Where would you like to begin?',
+          wbOpts: ['1. Pick just one 5-minute step for today', '2. Move the rest to this week’s flexible list', '3. Calmly review my goals']
+        },
+        focus: {
+          back: 'Back', header: 'Calm Focus Mode', badge: 'Just this one step',
+          title: '10-minute walk around the block', timer: '09:42', sub: 'Take it at your own pace',
+          doneBtn: 'Finished · Log Outcome', pauseBtn: 'Pause for now'
+        },
+        goals: {
+          title: 'My Goals', addBtn: '+ New Goal', sub: '2 active goals (up to 3 recommended for focus)',
+          active: 'Active', g1: 'Health & daily energy', g2: 'Learn product design',
+          nextLabel: 'Next step', goToday: 'Today →', paused: 'Paused goals (1)', show: 'Show ⌄'
+        },
+        progress: {
+          title: 'Progress', period: 'This week', summary: 'You had 4 days of real movement this week',
+          done: 'Completed', partial: 'Partly done', redesigned: 'Redesigned',
+          nDone: '6', nPartial: '3', nRedesign: '2',
+          insightTag: 'Helpful Pattern Insight',
+          insightBody: '“Lack of time” came up 3 times this week. Would you like to set your default step duration to 10 minutes?',
+          insightYes: 'Yes, update default', insightNo: 'Not right now',
+          goalTrend: 'Active Goals Trend', last1: 'Last step: Yesterday', last2: 'Partial win: 2 days ago'
+        },
+        feasibility: {
+          close: 'Close', stepMeta: 'Step 2 of 3 · Feasibility Check', current: 'Step: 30-minute home workout',
+          q: 'Given your real week, how confident do you feel about doing this step?',
+          boxTitle: 'Simplification ideas (max 3 choices)',
+          opts: ['1. Shrink it: 10-minute gentle stretch', '2. Just the start: Put on workout clothes', '3. Keep the 30-minute step as is'],
+          cta: 'Confirm & Schedule'
+        },
+        outcome: {
+          close: 'Close', header: 'Log Activity Outcome', q: 'How did this step go?',
+          done: 'I did it', partial: 'I did part of it', notDone: 'I couldn’t do it',
+          obsPrompt: 'No worries—want to note what got in the way so we can redesign it? (Optional)',
+          cats: ['Time & Schedule', 'Energy & Mood', 'Clarity & Priority', 'Tools & Readiness'],
+          skip: 'Skip for now & just reschedule'
+        },
+        redesign: {
+          back: 'Back', obstacle: 'Obstacle: Lack of time', q: 'Which adjustment makes this step easier to do?',
+          opts: ['1. Shorten to a 5-minute walk', '2. Move gently to tomorrow morning', '3. Split into two 5-minute walks'],
+          previewTitle: 'Change Preview (saved only after confirmation)',
+          prevLabel: 'Previous: 10-minute walk · Today evening', newPrefix: 'New: ',
+          accept: 'Accept & Replace', edit: 'Edit', reject: 'Reject',
+          toastAccept: 'You adapted your plan to real life—that is smart design, not a setback.',
+          toastEdit: 'Custom edit mode opened (nothing is saved until you confirm).',
+          toastReject: 'Proposal rejected; your original step remains unchanged.'
+        },
+        notes: {
+          today: ['“Today” Screen — Highlighted Next Best Action', 'One clear micro-action at the top so the user can start within 3 seconds without decision fatigue.', ['50px primary CTA in thumb zone', 'Max 2 remaining steps for whitespace', 'Calm neutral check-in card (zero red)']],
+          today_low: ['Low Energy & Calm Welcome Back States', 'Adapts to real-world capacity without guilt or broken streaks.', ['Lightening the day requires explicit confirmation', 'Max 3 simple choices on return']],
+          focus: ['Calm Focus Mode', 'Distraction-free view for executing a single micro-action.', ['Calm timer without stress alarms', 'Large bottom buttons']],
+          goals: ['“My Goals” Screen', 'Shows only the single next step per goal (Progressive Disclosure).', ['Soft cap of 3 active goals', 'Collapsed paused goals']],
+          progress: ['Non-judgmental “Progress” Screen', 'Celebrates full wins, partial starts, and smart redesigns equally.', ['Real movement days instead of fragile streaks', 'Pattern insight requires user confirmation']],
+          feasibility: ['Feasibility Check (Error Prevention)', 'Catches oversized steps before scheduling with max 3 guided options.', ['One decision per screen', 'Preserves User Autonomy']],
+          outcome: ['Outcome Logging (3 Options) & Optional Obstacle', 'One-tap logging with a clear Skip path for obstacle identification.', ['3 equal options', 'Soft amber tint instead of red']],
+          redesign: ['Step Redesign with Explicit Confirmation', 'Calm before/after preview with Accept, Edit, and Reject controls.', ['Max 3 Rule-based suggestions', 'Zero silent mutations']]
+        }
+      }
+    };
+
+    function setLang(l) {
+      state.lang = l; state.proposalToast = null;
+      document.documentElement.lang = l;
+      document.documentElement.dir = copy[l].dir;
+      renderAll();
+    }
+    function setScreen(id) { state.screen = id; state.proposalToast = null; renderAll(); }
+    function setEnergy(level) { state.energy = level; if (level === 'low' && state.screen === 'today') state.screen = 'today_low'; renderAll(); }
+    function selectOutcome(val) { state.selectedOutcome = val; renderAll(); }
+    function selectSuggestion(idx) { state.selectedSuggestion = idx; state.proposalToast = null; renderAll(); }
+    function handleProposal(action) {
+      const t = copy[state.lang].redesign;
+      if (action === 'accept') state.proposalToast = t.toastAccept;
+      if (action === 'edit') state.proposalToast = t.toastEdit;
+      if (action === 'reject') state.proposalToast = t.toastReject;
+      renderAll();
+    }
+
+    function renderAll() {
+      const t = copy[state.lang];
+      document.getElementById('page-title').textContent = t.pageTitle;
+      document.getElementById('page-subtitle').textContent = t.pageSubtitle;
+      document.getElementById('note-kicker').textContent = t.noteKicker;
+      document.getElementById('palette-title').textContent = t.paletteTitle;
+      document.getElementById('palette-note').textContent = t.paletteNote;
+      document.getElementById('status-time').textContent = t.time;
+      document.getElementById('status-net').textContent = t.net;
+      document.getElementById('phone-frame').setAttribute('dir', t.dir);
+      document.getElementById('lang-fa').className = state.lang === 'fa' ? 'active' : '';
+      document.getElementById('lang-en').className = state.lang === 'en' ? 'active' : '';
+
+      document.getElementById('screen-tabs').innerHTML = t.tabs.map(s =>
+        `<button class="${state.screen===s.id?'active':''}" onclick="setScreen('${s.id}')">${s.label}</button>`
+      ).join('');
+
+      const nav = document.getElementById('phone-nav');
+      const showNav = ['today', 'today_low', 'goals', 'progress'].includes(state.screen);
+      nav.style.display = showNav ? 'flex' : 'none';
+      if (showNav) {
+        const activeTab = state.screen === 'today_low' ? 'today' : state.screen;
+        nav.innerHTML = ['today','goals','progress'].map(id =>
+          `<button class="${activeTab===id?'active':''}" onclick="setScreen('${id}')">${t.nav[id]}</button>`
+        ).join('');
+      }
+
+      const el = document.getElementById('phone-screen');
+      if (state.screen === 'today') {
+        const c = t.today;
+        el.innerHTML = `
+          <div class="row">
+            <div>
+              <div style="font-size:12px; color:#596660;">${c.date}</div>
+              <div style="font-size:20px; font-weight:700;">${c.greeting}</div>
+            </div>
+            <div style="display:flex; gap:4px; background:#F1EFEA; padding:4px; border-radius:99px;">
+              ${['low','normal','high'].map(k => `<button onclick="setEnergy('${k}')" style="border:none; padding:4px 9px; border-radius:99px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; background:${state.energy===k?'#fff':'transparent'}; color:${state.energy===k?'#2F6F5E':'#52605A'};">${t.energy[k]}</button>`).join('')}
+            </div>
+          </div>
+          <div class="hero-card">
+            <div class="row">
+              <span class="badge" style="background:#fff; color:#2F6F5E;">${c.heroBadge}</span>
+              <span class="tabular" style="font-size:12px; color:#52605A; font-weight:600;">${c.heroTime}</span>
+            </div>
+            <div>
+              <div style="font-size:18px; font-weight:700;">${c.heroTitle}</div>
+              <div style="font-size:12px; color:#52605A; margin-top:4px;">${c.heroGoal}</div>
+            </div>
+            <button onclick="setScreen('focus')" class="btn btn-primary">${c.startBtn}</button>
+            <div class="grid-2">
+              <button onclick="setScreen('outcome')" class="btn btn-secondary">${c.logBtn}</button>
+              <button onclick="setScreen('redesign')" class="btn btn-ghost">${c.notNowBtn}</button>
+            </div>
+          </div>
+          <div style="font-size:12px; font-weight:600; color:#596660;">${c.otherTitle}</div>
+          <div class="surface-card row">
+            <div><div style="font-size:14px; font-weight:600;">${c.step2}</div><div style="font-size:12px; color:#596660;">${c.step2Meta}</div></div>
+            <button onclick="setScreen('outcome')" style="border:none; background:#F1EFEA; color:#2F6F5E; padding:8px 14px; border-radius:12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;">${c.logSmall}</button>
+          </div>
+          <div class="surface-card row">
+            <div><div style="font-size:14px; font-weight:600;">${c.step3}</div><div style="font-size:12px; color:#596660;">${c.step3Meta}</div></div>
+            <button onclick="setScreen('outcome')" style="border:none; background:#F1EFEA; color:#2F6F5E; padding:8px 14px; border-radius:12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;">${c.logSmall}</button>
+          </div>
+          <div class="row" style="background:#EDF2F7; border:1px solid #D8E3EC; border-radius:16px; padding:12px 14px;">
+            <span style="font-size:12px; color:#3E5C76;">${c.awaitingText}</span>
+            <button onclick="setScreen('outcome')" style="border:none; background:#fff; color:#3E5C76; padding:6px 12px; border-radius:10px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;">${c.awaitingBtn}</button>
+          </div>
+        `;
+      } else if (state.screen === 'today_low') {
+        const c = t.low;
+        el.innerHTML = `
+          <div class="row">
+            <div style="font-size:16px; font-weight:700;">${c.title}</div>
+            <button onclick="state.welcomeBack=!state.welcomeBack; renderAll();" style="border:none; background:#E4F0EC; color:#2F6F5E; padding:6px 12px; border-radius:99px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;">${state.welcomeBack?c.toggleToLow:c.toggleToWelcome}</button>
+          </div>
+          ${!state.welcomeBack ? `
+            <div class="surface-card" style="background:#FBF3E4; border-color:#EAD6B3; display:flex; flex-direction:column; gap:10px;">
+              <div style="font-size:12px; font-weight:700; color:#8C5E1A;">${c.proposalTag}</div>
+              <div style="font-size:14px;">${c.proposalText}</div>
+              <div class="grid-2">
+                <button onclick="setScreen('today')" class="btn btn-primary" style="min-height:42px; font-size:12px;">${c.acceptLight}</button>
+                <button onclick="setScreen('today')" class="btn btn-ghost" style="min-height:42px; font-size:12px;">${c.keepSame}</button>
+              </div>
+            </div>
+            <div class="hero-card">
+              <span class="badge" style="background:#fff; color:#2F6F5E; align-self:flex-start;">${c.onlyStepBadge}</span>
+              <div style="font-size:16px; font-weight:700;">${c.onlyStepTitle}</div>
+              <div style="font-size:12px; color:#52605A;">${c.onlyStepSub}</div>
+              <button onclick="setScreen('focus')" class="btn btn-primary">${c.start5}</button>
+            </div>
+          ` : `
+            <div class="surface-card" style="display:flex; flex-direction:column; gap:12px;">
+              <span class="badge" style="background:#E4F0EC; color:#2F6F5E; align-self:flex-start;">${c.wbTag}</span>
+              <div style="font-size:18px; font-weight:700;">${c.wbTitle}</div>
+              <p style="font-size:13px; color:#52605A;">${c.wbBody}</p>
+              ${c.wbOpts.map((o,i) => `<button onclick="setScreen('today')" class="choice-btn ${i===0?'selected':''}">${o}</button>`).join('')}
+            </div>
+          `}
+        `;
+      } else if (state.screen === 'focus') {
+        const c = t.focus;
+        el.innerHTML = `
+          <div class="row">
+            <button onclick="setScreen('today')" style="border:none; background:#F1EFEA; color:#52605A; padding:6px 12px; border-radius:10px; font-size:12px; cursor:pointer; font-family:inherit;">${c.back}</button>
+            <span style="font-size:12px; color:#596660; font-weight:600;">${c.header}</span>
+            <span style="width:40px;"></span>
+          </div>
+          <div style="margin:auto 0; text-align:center; display:flex; flex-direction:column; align-items:center; gap:18px;">
+            <span class="badge" style="background:#E4F0EC; color:#2F6F5E;">${c.badge}</span>
+            <div style="font-size:20px; font-weight:700;">${c.title}</div>
+            <div style="width:176px; height:176px; border-radius:999px; background:#EFF5F1; border:6px solid #2F6F5E; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+              <div class="tabular" style="font-size:30px; font-weight:700;">${c.timer}</div>
+              <div style="font-size:12px; color:#52605A;">${c.sub}</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button onclick="setScreen('outcome')" class="btn btn-primary">${c.doneBtn}</button>
+            <button onclick="setScreen('today')" class="btn btn-ghost">${c.pauseBtn}</button>
+          </div>
+        `;
+      } else if (state.screen === 'goals') {
+        const c = t.goals;
+        el.innerHTML = `
+          <div class="row">
+            <div style="font-size:20px; font-weight:700;">${c.title}</div>
+            <button onclick="setScreen('feasibility')" style="border:none; background:#2F6F5E; color:#fff; padding:8px 14px; border-radius:12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;">${c.addBtn}</button>
+          </div>
+          <div style="font-size:12px; color:#596660;">${c.sub}</div>
+          <div class="surface-card" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="row"><strong style="font-size:15px;">${c.g1}</strong><span class="badge" style="background:#E6F4EC; color:#1E6B45;">${c.active}</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:65%;"></div></div>
+            <div class="row" style="background:#F8F7F4; padding:10px 12px; border-radius:12px;">
+              <div><div style="font-size:11px; color:#596660;">${c.nextLabel}</div><div style="font-size:12px; font-weight:600;">${t.today.heroTitle}</div></div>
+              <button onclick="setScreen('today')" style="border:none; background:transparent; color:#2F6F5E; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit;">${c.goToday}</button>
+            </div>
+          </div>
+          <div class="surface-card" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="row"><strong style="font-size:15px;">${c.g2}</strong><span class="badge" style="background:#E6F4EC; color:#1E6B45;">${c.active}</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:40%;"></div></div>
+            <div class="row" style="background:#F8F7F4; padding:10px 12px; border-radius:12px;">
+              <div><div style="font-size:11px; color:#596660;">${c.nextLabel}</div><div style="font-size:12px; font-weight:600;">${t.today.step2}</div></div>
+              <button onclick="setScreen('today')" style="border:none; background:transparent; color:#2F6F5E; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit;">${c.goToday}</button>
+            </div>
+          </div>
+          <div class="row" style="background:#F1EFEA; padding:12px 14px; border-radius:16px; font-size:12px; color:#52605A;">
+            <strong>${c.paused}</strong><span>${c.show}</span>
+          </div>
+        `;
+      } else if (state.screen === 'progress') {
+        const c = t.progress;
+        el.innerHTML = `
+          <div class="row">
+            <div style="font-size:20px; font-weight:700;">${c.title}</div>
+            <span class="badge" style="background:#fff; border:1px solid #E6E3DC; color:#52605A;">${c.period}</span>
+          </div>
+          <div class="hero-card">
+            <div style="font-size:15px; font-weight:700;">${c.summary}</div>
+            <div class="grid-3" style="text-align:center;">
+              <div style="background:#fff; padding:10px; border-radius:14px;"><div class="tabular" style="font-size:18px; font-weight:700; color:#1E6B45;">${c.nDone}</div><div style="font-size:11px; color:#52605A;">${c.done}</div></div>
+              <div style="background:#fff; padding:10px; border-radius:14px;"><div class="tabular" style="font-size:18px; font-weight:700; color:#256474;">${c.nPartial}</div><div style="font-size:11px; color:#52605A;">${c.partial}</div></div>
+              <div style="background:#fff; padding:10px; border-radius:14px;"><div class="tabular" style="font-size:18px; font-weight:700; color:#8C5E1A;">${c.nRedesign}</div><div style="font-size:11px; color:#52605A;">${c.redesigned}</div></div>
+            </div>
+          </div>
+          <div class="surface-card" style="background:#EDF2F7; border-color:#D8E3EC; display:flex; flex-direction:column; gap:10px;">
+            <div style="font-size:12px; font-weight:700; color:#3E5C76;">${c.insightTag}</div>
+            <div style="font-size:13px;">${c.insightBody}</div>
+            <div class="grid-2">
+              <button onclick="setScreen('today')" class="btn btn-primary" style="min-height:40px; font-size:12px;">${c.insightYes}</button>
+              <button onclick="setScreen('today')" class="btn btn-ghost" style="min-height:40px; font-size:12px;">${c.insightNo}</button>
+            </div>
+          </div>
+          <div class="surface-card" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="font-size:12px; font-weight:700; color:#596660;">${c.goalTrend}</div>
+            <div><div class="row" style="font-size:12px; font-weight:600; margin-bottom:4px;"><span>${t.goals.g1}</span><span style="color:#1E6B45;">${c.last1}</span></div><div class="progress-track"><div class="progress-fill" style="width:65%;"></div></div></div>
+            <div><div class="row" style="font-size:12px; font-weight:600; margin-bottom:4px;"><span>${t.goals.g2}</span><span style="color:#256474;">${c.last2}</span></div><div class="progress-track"><div class="progress-fill" style="width:40%; background:#4E6E81;"></div></div></div>
+          </div>
+        `;
+      } else if (state.screen === 'feasibility') {
+        const c = t.feasibility;
+        el.innerHTML = `
+          <div class="row">
+            <button onclick="setScreen('today')" style="border:none; background:#F1EFEA; color:#52605A; padding:6px 12px; border-radius:10px; font-size:12px; cursor:pointer; font-family:inherit;">${c.close}</button>
+            <span style="font-size:12px; color:#596660; font-weight:600;">${c.stepMeta}</span>
+            <span style="width:40px;"></span>
+          </div>
+          <div class="progress-track" style="height:6px;"><div class="progress-fill" style="width:66%;"></div></div>
+          <span class="badge" style="background:#fff; border:1px solid #E6E3DC; color:#52605A; align-self:flex-start;">${c.current}</span>
+          <div style="font-size:18px; font-weight:700;">${c.q}</div>
+          <div class="surface-card" style="background:#FBF3E4; border-color:#EAD6B3; display:flex; flex-direction:column; gap:8px;">
+            <div style="font-size:12px; font-weight:700; color:#8C5E1A;">${c.boxTitle}</div>
+            ${c.opts.map((o,i) => `<button class="choice-btn ${i===0?'selected':''}">${o}</button>`).join('')}
+          </div>
+          <div style="margin-top:auto;"><button onclick="setScreen('today')" class="btn btn-primary">${c.cta}</button></div>
+        `;
+      } else if (state.screen === 'outcome') {
+        const c = t.outcome;
+        el.innerHTML = `
+          <div class="row">
+            <button onclick="setScreen('today')" style="border:none; background:#F1EFEA; color:#52605A; padding:6px 12px; border-radius:10px; font-size:12px; cursor:pointer; font-family:inherit;">${c.close}</button>
+            <span style="font-size:12px; color:#596660; font-weight:600;">${c.header}</span>
+            <span style="width:40px;"></span>
+          </div>
+          <div><div style="font-size:18px; font-weight:700;">${c.q}</div><div style="font-size:12px; color:#52605A;">${t.today.heroTitle}</div></div>
+          <button onclick="selectOutcome('done')" class="choice-btn row" style="background:${state.selectedOutcome==='done'?'#E6F4EC':'#fff'}; border-color:${state.selectedOutcome==='done'?'#1E6B45':'#E6E3DC'}; color:#1E6B45;"><span>${c.done}</span><span>✓</span></button>
+          <button onclick="selectOutcome('partial')" class="choice-btn row" style="background:${state.selectedOutcome==='partial'?'#E8F3F5':'#fff'}; border-color:${state.selectedOutcome==='partial'?'#256474':'#E6E3DC'}; color:#256474;"><span>${c.partial}</span><span>◐</span></button>
+          <button onclick="selectOutcome('not_done')" class="choice-btn row" style="background:${state.selectedOutcome==='not_done'?'#FBF3E4':'#fff'}; border-color:${state.selectedOutcome==='not_done'?'#8C5E1A':'#E6E3DC'}; color:#8C5E1A;"><span>${c.notDone}</span><span>↻</span></button>
+          <div class="surface-card" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="font-size:12px; color:#52605A;">${c.obsPrompt}</div>
+            <div class="grid-2">${c.cats.map(cat => `<button onclick="setScreen('redesign')" class="choice-btn" style="text-align:center; padding:10px;">${cat}</button>`).join('')}</div>
+          </div>
+          <div style="margin-top:auto;"><button onclick="setScreen('today')" class="btn btn-ghost">${c.skip}</button></div>
+        `;
+      } else if (state.screen === 'redesign') {
+        const c = t.redesign;
+        el.innerHTML = `
+          <div class="row">
+            <button onclick="setScreen('outcome')" style="border:none; background:#F1EFEA; color:#52605A; padding:6px 12px; border-radius:10px; font-size:12px; cursor:pointer; font-family:inherit;">${c.back}</button>
+            <span class="badge" style="background:#FBF3E4; color:#8C5E1A;">${c.obstacle}</span>
+            <span style="width:40px;"></span>
+          </div>
+          <div style="font-size:18px; font-weight:700;">${c.q}</div>
+          ${c.opts.map((opt, idx) => `<button onclick="selectSuggestion(${idx})" class="choice-btn ${state.selectedSuggestion===idx?'selected':''}">${opt}</button>`).join('')}
+          <div class="surface-card" style="display:flex; flex-direction:column; gap:6px;">
+            <div style="font-size:11px; font-weight:700; color:#596660;">${c.previewTitle}</div>
+            <div style="font-size:12px; color:#596660;">${c.prevLabel}</div>
+            <div style="font-size:14px; font-weight:700; color:#2F6F5E;">${c.newPrefix}${c.opts[state.selectedSuggestion].slice(3)}</div>
+          </div>
+          ${state.proposalToast ? `<div style="background:#E6F4EC; color:#1E6B45; padding:10px 12px; border-radius:12px; font-size:12px; font-weight:600;">${state.proposalToast}</div>` : ''}
+          <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px;">
+            <button onclick="handleProposal('accept')" class="btn btn-primary">${c.accept}</button>
+            <div class="grid-2">
+              <button onclick="handleProposal('edit')" class="btn btn-secondary">${c.edit}</button>
+              <button onclick="handleProposal('reject')" class="btn btn-ghost">${c.reject}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const [nt, nd, np] = t.notes[state.screen];
+      document.getElementById('note-title').textContent = nt;
+      document.getElementById('note-desc').textContent = nd;
+      document.getElementById('note-points').innerHTML = np.map(p => `<li>• ${p}</li>`).join('');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
